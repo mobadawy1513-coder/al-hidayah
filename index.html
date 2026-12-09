@@ -37,6 +37,7 @@
         <a href="#pillars" data-i18n="navPillars">5 Pillars</a>
         <a href="#practical" data-i18n="navPractical">How to Practice</a>
         <a href="#prophets" id="navProphetsLink">Prophets</a>
+        <a href="#sacred-essentials" id="navSacredLink">Makkah &amp; Life</a>
         <a href="#quran-duas" data-i18n="navQuran">Quran &amp; Duas</a>
         <a href="#faq" data-i18n="navFaq">FAQ</a>
         <a href="#quiz" data-i18n="navQuiz">Quiz</a>
@@ -233,7 +234,16 @@
         <div class="practical-panel" id="panel-salah">
           <div class="salah-banner" id="salahBanner"></div>
 
-          <!-- Interactive Animated Salah Motion Player -->
+          <!-- 5 Daily Prayers Rak'ahs Chart -->
+          <div class="rakah-chart-wrap">
+            <div class="rakah-chart-head">
+              <h3 id="rakahChartTitle">The 5 Daily Prayers — Exact Rak'ahs (Units)</h3>
+              <p id="rakahChartSub">Total of 17 obligatory (Fard) Rak'ahs per day. Click any prayer below to load its full animated motion!</p>
+            </div>
+            <div class="rakah-cards-grid" id="rakahCardsGrid"></div>
+          </div>
+
+          <!-- Interactive Animated Salah Motion Player (All 5 Prayers) -->
           <div class="motion-player" id="salahMotionPlayer">
             <div class="motion-header">
               <div>
@@ -246,36 +256,60 @@
               </div>
             </div>
 
+            <!-- Prayer Selector inside Motion Player -->
+            <div class="motion-prayer-bar">
+              <span class="motion-prayer-label" id="selectPrayerLabel">Select a Prayer to Animate:</span>
+              <div class="motion-prayer-pills" id="motionPrayerPills" role="tablist"></div>
+            </div>
+
             <div class="motion-stage-grid">
               <div class="motion-canvas-wrap">
-                <svg class="salah-svg" id="salahSvg" viewBox="0 0 320 230" role="img" aria-label="Animated Prayer Posture">
+                <div class="motion-stage-top">
+                  <span class="rakah-live-badge" id="rakahLiveBadge">Rak'ah 1 of 2</span>
+                  <span class="qiblah-live-badge" id="qiblahLiveBadge">🕋 Facing Qiblah (Ka'bah)</span>
+                </div>
+
+                <svg class="salah-svg" id="salahSvg" viewBox="0 0 340 235" role="img" aria-label="Animated Prayer Posture">
                   <!-- Soft Arch Glow -->
-                  <path d="M55 205 V95 Q160 10 265 95 V205 Z" class="svg-arch-bg" />
+                  <path d="M75 208 V92 Q195 8 305 92 V208 Z" class="svg-arch-bg" />
+
+                  <!-- Stylized Mini Ka'bah Direction Marker on Left -->
+                  <g class="svg-kabah" aria-hidden="true">
+                    <rect x="18" y="150" width="34" height="38" rx="3" class="kabah-body" />
+                    <rect x="18" y="160" width="34" height="5" class="kabah-gold" />
+                    <rect x="30" y="170" width="8" height="14" rx="1" class="kabah-gold" />
+                    <path d="M58 170 L68 170" class="kabah-arrow" />
+                  </g>
+
                   <!-- Prayer Mat (Sajjadah) -->
-                  <rect x="42" y="196" width="236" height="10" rx="5" class="svg-mat" />
-                  <line x1="65" y1="201" x2="255" y2="201" class="svg-mat-trim" />
+                  <rect x="78" y="198" width="226" height="11" rx="5.5" class="svg-mat" />
+                  <line x1="94" y1="203.5" x2="288" y2="203.5" class="svg-mat-trim" />
 
                   <!-- Articulated Silhouette Figure -->
                   <g id="figRoot" class="fig-part">
+                    <!-- Feet / Base Shadow -->
+                    <ellipse id="figShadow" cx="200" cy="197" rx="28" ry="4" class="fig-shadow" />
                     <!-- Legs / Lower Body -->
-                    <path id="figLegs" class="fig-stroke" d="M160 130 L160 192" />
+                    <path id="figLegs" class="fig-stroke" d="M202 134 L202 192" />
                     <!-- Torso -->
                     <g id="figTorsoGroup" class="fig-part">
-                      <path id="figTorso" class="fig-stroke" d="M160 130 L160 76" />
+                      <path id="figTorso" class="fig-stroke-torso" d="M202 134 L202 78" />
                       <!-- Head -->
-                      <circle id="figHead" class="fig-fill" cx="160" cy="56" r="14" />
+                      <circle id="figHead" class="fig-fill" cx="202" cy="56" r="14.5" />
                       <!-- Arms -->
-                      <path id="figArms" class="fig-stroke-arm" d="M160 88 L142 74 L142 54" />
+                      <path id="figArms" class="fig-stroke-arm" d="M202 88 L182 78 L180 56" />
                     </g>
                   </g>
-
-                  <!-- Subtle Motion Indicator Ring -->
-                  <circle cx="160" cy="196" r="0" class="svg-pulse" id="svgPulse" />
                 </svg>
+
+                <!-- Motion Progress Bar -->
+                <div class="motion-progress-track">
+                  <div class="motion-progress-fill" id="motionProgressFill" style="width: 10%"></div>
+                </div>
 
                 <div class="motion-step-nav">
                   <button type="button" class="btn btn-sm btn-outline" id="motionPrevBtn">← Prev</button>
-                  <div class="motion-dots" id="motionDots"></div>
+                  <span class="motion-step-counter" id="motionStepCounter">1 / 16</span>
                   <button type="button" class="btn btn-sm btn-outline" id="motionNextBtn">Next →</button>
                 </div>
               </div>
@@ -334,8 +368,30 @@
       </div>
     </section>
 
+    <!-- Section 5C: Sacred Cities (Ka'bah, Madinah, Al-Aqsa) & Complete Islamic Essentials -->
+    <section class="section" id="sacred-essentials">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" id="sacredEyebrow">HOLY PLACES &amp; DAILY LIFE</span>
+          <h2 class="section-title" id="sacredTitle">The Ka'bah, Madinah &amp; Everything About Islamic Life</h2>
+          <p class="section-desc" id="sacredDesc">
+            Understand the sacred geography of Islam — why Muslims face the Ka'bah, the beauty of Madinah, Masjid al-Aqsa, and everyday Islamic living.
+          </p>
+        </div>
+
+        <h3 class="sub-section-heading" id="placesHeading">The 3 Sacred Cities of Islam</h3>
+        <div class="sacred-places-grid" id="sacredPlacesGrid"></div>
+
+        <h3 class="sub-section-heading" id="essentialsHeading" style="margin-top: 48px;">Complete Essentials of Islamic Life</h3>
+        <div class="essentials-grid" id="essentialsGrid"></div>
+
+        <h3 class="sub-section-heading" id="phrasesHeading" style="margin-top: 48px;">Everyday Islamic Words You Will Hear &amp; Love</h3>
+        <div class="phrases-grid" id="phrasesGrid"></div>
+      </div>
+    </section>
+
     <!-- Section 6: Quran, Prophet Muhammad & Essential Duas -->
-    <section class="section" id="quran-duas">
+    <section class="section section-tinted" id="quran-duas">
       <div class="container">
         <div class="section-header">
           <span class="section-eyebrow" data-i18n="quranEyebrow">GUIDANCE &amp; SUPPLICATION</span>
@@ -416,6 +472,7 @@
   <script src="fr.js"></script>
   <script src="de.js"></script>
   <script src="prophets.js"></script>
+  <script src="essentials.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

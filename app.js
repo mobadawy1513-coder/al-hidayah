@@ -14,6 +14,7 @@
     activePractical: "salah",
     activeProphetEra: "all",
     motion: {
+      prayerId: "fajr",
       step: 0,
       playing: false,
       slow: false,
@@ -29,80 +30,88 @@
     }
   };
 
-  const SALAH_POSES = [
-    {
-      // 1. Takbir
-      legs: "M182 132 L182 190",
-      torso: "M182 132 L182 78",
-      headX: 182,
+  const SALAH_POSES = {
+    takbir: {
+      legs: "M204 136 L204 194",
+      torso: "M204 136 L204 80",
+      headX: 204,
       headY: 56,
-      arms: "M182 88 L162 78 L160 56",
+      arms: "M204 90 L182 80 L178 56",
+      shadowX: 204,
+      shadowRx: 24,
       cls: "pose-takbir"
     },
-    {
-      // 2. Qiyam / Al-Fatiha
-      legs: "M182 132 L182 190",
-      torso: "M182 132 L182 78",
-      headX: 182,
+    qiyam: {
+      legs: "M204 136 L204 194",
+      torso: "M204 136 L204 80",
+      headX: 204,
       headY: 56,
-      arms: "M182 88 L174 106 L160 102",
+      arms: "M204 90 L194 110 L178 106",
+      shadowX: 204,
+      shadowRx: 24,
       cls: "pose-qiyam"
     },
-    {
-      // 3. Ruku (Bowing)
-      legs: "M192 132 L192 190",
-      torso: "M192 132 L126 130",
-      headX: 106,
-      headY: 130,
-      arms: "M138 132 L166 154 L190 156",
+    ruku: {
+      legs: "M216 136 L216 194",
+      torso: "M216 136 L148 134",
+      headX: 126,
+      headY: 134,
+      arms: "M160 136 L188 158 L214 160",
+      shadowX: 186,
+      shadowRx: 44,
       cls: "pose-ruku"
     },
-    {
-      // 4. I'tidal (Rising)
-      legs: "M182 132 L182 190",
-      torso: "M182 132 L182 78",
-      headX: 182,
+    itidal: {
+      legs: "M204 136 L204 194",
+      torso: "M204 136 L204 80",
+      headX: 204,
       headY: 56,
-      arms: "M182 88 L182 126 L182 142",
+      arms: "M204 90 L204 130 L204 146",
+      shadowX: 204,
+      shadowRx: 24,
       cls: "pose-itidal"
     },
-    {
-      // 5. Sujood (Prostration)
-      legs: "M222 190 L182 188 L186 150",
-      torso: "M186 150 L134 172",
-      headX: 112,
-      headY: 182,
-      arms: "M144 168 L132 190 L114 190",
+    sujood: {
+      legs: "M248 194 L204 192 L208 154",
+      torso: "M208 154 L152 174",
+      headX: 128,
+      headY: 185,
+      arms: "M162 170 L148 193 L126 193",
+      shadowX: 188,
+      shadowRx: 66,
       cls: "pose-sujood"
     },
-    {
-      // 6. Jalsa (Sitting between prostrations)
-      legs: "M212 190 L158 190 L178 168",
-      torso: "M196 176 L194 122",
-      headX: 194,
+    jalsa: {
+      legs: "M236 194 L176 194 L198 170",
+      torso: "M218 178 L216 124",
+      headX: 216,
       headY: 100,
-      arms: "M194 134 L182 158 L162 164",
+      arms: "M216 136 L202 162 L180 168",
+      shadowX: 208,
+      shadowRx: 40,
       cls: "pose-jalsa"
     },
-    {
-      // 7. Tashahhud (Final Sitting)
-      legs: "M212 190 L158 190 L178 168",
-      torso: "M196 176 L194 122",
-      headX: 194,
+    tashahhud: {
+      legs: "M236 194 L176 194 L198 170",
+      torso: "M218 178 L216 124",
+      headX: 216,
       headY: 100,
-      arms: "M194 134 L178 158 L152 152",
+      arms: "M216 136 L198 162 L170 154",
+      shadowX: 208,
+      shadowRx: 40,
       cls: "pose-tashahhud"
     },
-    {
-      // 8. Taslim (Turning head right & left)
-      legs: "M212 190 L158 190 L178 168",
-      torso: "M196 176 L194 122",
-      headX: 194,
+    taslim: {
+      legs: "M236 194 L176 194 L198 170",
+      torso: "M218 178 L216 124",
+      headX: 216,
       headY: 100,
-      arms: "M194 134 L182 158 L164 164",
+      arms: "M216 136 L202 162 L182 168",
+      shadowX: 208,
+      shadowRx: 40,
       cls: "pose-taslim"
     }
-  ];
+  };
 
   function detectInitialLang() {
     const saved = localStorage.getItem(STORAGE_LANG);
@@ -429,27 +438,130 @@
     }
 
     updateRoadmapProgress();
+    renderRakahChart();
     renderSalahMotion();
   }
 
   /* ------------------------------------------------------------------------
-     Animated Salah Motion Player
+     Animated Salah Motion Player (All 5 Daily Prayers with Exact Rak'ahs)
      ------------------------------------------------------------------------ */
   function getProphetsUi() {
     const pData = window.AL_HIDAYAH_PROPHETS;
     return (pData && pData.ui[state.lang]) || (pData && pData.ui.en) || {};
   }
 
-  function renderSalahMotion() {
-    const data = currentData();
-    const pUi = getProphetsUi();
-    const steps = data.salahSteps;
-    if (!steps || !steps.length) return;
+  function getEssentialsUi() {
+    const eData = window.AL_HIDAYAH_ESSENTIALS;
+    return (eData && eData.ui[state.lang]) || (eData && eData.ui.en) || {};
+  }
 
-    const idx = Math.max(0, Math.min(state.motion.step, steps.length - 1));
+  function buildPrayerSequence(prayerId) {
+    const data = currentData();
+    const eData = window.AL_HIDAYAH_ESSENTIALS;
+    const eUi = getEssentialsUi();
+    const base = data.salahSteps;
+    const prayer = (eData && eData.prayers.find((p) => p.id === prayerId)) || {
+      id: "fajr",
+      rakahs: 2
+    };
+    const totalR = prayer.rakahs;
+    const seq = [];
+
+    for (let r = 1; r <= totalR; r++) {
+      if (r === 1) {
+        seq.push({ ...base[0], pose: "takbir", rakah: r, totalR });
+      } else {
+        seq.push({
+          title: eUi.standNextTitle || "Stand for Next Rak'ah",
+          body: eUi.standNextBody || "Say 'Allāhu Akbar' and stand upright for the next Rak'ah.",
+          ar: "اللَّهُ أَكْبَرُ",
+          translit: "Allāhu Akbar",
+          meaning: base[0].meaning,
+          pose: "itidal",
+          rakah: r,
+          totalR
+        });
+      }
+      seq.push({ ...base[1], pose: "qiyam", rakah: r, totalR });
+      seq.push({ ...base[2], pose: "ruku", rakah: r, totalR });
+      seq.push({ ...base[3], pose: "itidal", rakah: r, totalR });
+      seq.push({ ...base[4], pose: "sujood", rakah: r, totalR });
+      seq.push({ ...base[5], pose: "jalsa", rakah: r, totalR });
+      seq.push({ ...base[4], pose: "sujood", rakah: r, totalR });
+
+      if (r === 2 && totalR > 2) {
+        seq.push({
+          title: eUi.midTashahhudTitle || "Mid-Prayer Sitting (First Tashahhud)",
+          body: eUi.midTashahhudBody || base[6].body,
+          ar: base[6].ar,
+          translit: base[6].translit,
+          meaning: base[6].meaning,
+          pose: "tashahhud",
+          rakah: r,
+          totalR
+        });
+      }
+    }
+
+    seq.push({ ...base[6], pose: "tashahhud", rakah: totalR, totalR });
+    seq.push({ ...base[7], pose: "taslim", rakah: totalR, totalR });
+    return seq;
+  }
+
+  function renderRakahChart() {
+    const eData = window.AL_HIDAYAH_ESSENTIALS;
+    if (!eData) return;
+    const eUi = getEssentialsUi();
+
+    const titleEl = document.getElementById("rakahChartTitle");
+    const subEl = document.getElementById("rakahChartSub");
+    if (titleEl && eUi.rakahChartTitle) titleEl.textContent = eUi.rakahChartTitle;
+    if (subEl && eUi.rakahChartSub) subEl.textContent = eUi.rakahChartSub;
+
+    const grid = document.getElementById("rakahCardsGrid");
+    if (grid) {
+      grid.innerHTML = eData.prayers
+        .map((p) => {
+          const loc = p[state.lang] || p.en;
+          const isActive = p.id === state.motion.prayerId;
+          return `
+            <button type="button" class="rakah-card ${isActive ? "active" : ""}" data-prayer="${escapeHtml(p.id)}">
+              <div class="rakah-card-top">
+                <span class="rakah-card-name">${escapeHtml(loc.name)}</span>
+                <span class="rakah-card-ar" lang="ar">${escapeHtml(p.arabic)}</span>
+              </div>
+              <span class="rakah-big-num">${escapeHtml(loc.fard)}</span>
+              <span class="rakah-meta">${escapeHtml(loc.time)}</span>
+              <span class="rakah-meta">${escapeHtml(loc.voice)}</span>
+              <span class="rakah-meta"><em>${escapeHtml(loc.sunnah)}</em></span>
+            </button>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll(".rakah-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.motion.prayerId = btn.dataset.prayer;
+          state.motion.step = 0;
+          renderRakahChart();
+          renderSalahMotion();
+          document.getElementById("salahMotionPlayer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+    }
+  }
+
+  function renderSalahMotion() {
+    const pUi = getProphetsUi();
+    const eUi = getEssentialsUi();
+    const eData = window.AL_HIDAYAH_ESSENTIALS;
+    const seq = buildPrayerSequence(state.motion.prayerId);
+    if (!seq.length) return;
+
+    const idx = Math.max(0, Math.min(state.motion.step, seq.length - 1));
     state.motion.step = idx;
-    const step = steps[idx];
-    const pose = SALAH_POSES[idx] || SALAH_POSES[0];
+    const step = seq[idx];
+    const pose = SALAH_POSES[step.pose] || SALAH_POSES.takbir;
 
     const titleEl = document.getElementById("motionTitle");
     const subEl = document.getElementById("motionSub");
@@ -457,6 +569,11 @@
     const speedBtn = document.getElementById("motionSpeedBtn");
     const prevBtn = document.getElementById("motionPrevBtn");
     const nextBtn = document.getElementById("motionNextBtn");
+    const selLabel = document.getElementById("selectPrayerLabel");
+    const rakahBadge = document.getElementById("rakahLiveBadge");
+    const qiblahBadge = document.getElementById("qiblahLiveBadge");
+    const counterEl = document.getElementById("motionStepCounter");
+    const progFill = document.getElementById("motionProgressFill");
 
     if (titleEl && pUi.motionTitle) titleEl.textContent = pUi.motionTitle;
     if (subEl && pUi.motionSub) subEl.textContent = pUi.motionSub;
@@ -464,6 +581,43 @@
     if (speedBtn) speedBtn.textContent = state.motion.slow ? pUi.speedSlow : pUi.speedNormal;
     if (prevBtn && pUi.btnPrev) prevBtn.textContent = pUi.btnPrev;
     if (nextBtn && pUi.btnNext) nextBtn.textContent = pUi.btnNext;
+    if (selLabel && eUi.selectPrayerLabel) selLabel.textContent = eUi.selectPrayerLabel;
+    if (qiblahBadge && eUi.qiblahBadge) qiblahBadge.textContent = `🕋 ${eUi.qiblahBadge}`;
+    if (rakahBadge) {
+      rakahBadge.textContent = (eUi.rakahOf || "Rak'ah {r} of {total}")
+        .replace("{r}", step.rakah)
+        .replace("{total}", step.totalR);
+    }
+    if (counterEl) counterEl.textContent = `${idx + 1} / ${seq.length}`;
+    if (progFill) progFill.style.width = `${Math.round(((idx + 1) / seq.length) * 100)}%`;
+
+    // Prayer selector pills
+    const pillsEl = document.getElementById("motionPrayerPills");
+    if (pillsEl && eData) {
+      pillsEl.innerHTML = eData.prayers
+        .map((p) => {
+          const loc = p[state.lang] || p.en;
+          return `
+            <button type="button"
+              class="prayer-pill ${p.id === state.motion.prayerId ? "active" : ""}"
+              data-mp="${escapeHtml(p.id)}"
+              role="tab"
+              aria-selected="${p.id === state.motion.prayerId}">
+              ${escapeHtml(loc.name)} (${p.rakahs})
+            </button>
+          `;
+        })
+        .join("");
+
+      pillsEl.querySelectorAll(".prayer-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.motion.prayerId = btn.dataset.mp;
+          state.motion.step = 0;
+          renderRakahChart();
+          renderSalahMotion();
+        });
+      });
+    }
 
     // Update SVG figure smoothly
     const svg = document.getElementById("salahSvg");
@@ -471,6 +625,7 @@
     const torso = document.getElementById("figTorso");
     const head = document.getElementById("figHead");
     const arms = document.getElementById("figArms");
+    const shadow = document.getElementById("figShadow");
 
     if (svg) svg.setAttribute("class", `salah-svg ${pose.cls}`);
     if (legs) legs.setAttribute("d", pose.legs);
@@ -480,32 +635,18 @@
       head.setAttribute("cy", String(pose.headY));
     }
     if (arms) arms.setAttribute("d", pose.arms);
-
-    // Step Dots
-    const dotsEl = document.getElementById("motionDots");
-    if (dotsEl) {
-      dotsEl.innerHTML = steps
-        .map(
-          (s, i) => `
-        <button type="button" class="motion-dot ${i === idx ? "active" : ""}" data-mstep="${i}" aria-label="Step ${i + 1}">
-          ${i + 1}
-        </button>
-      `
-        )
-        .join("");
-      dotsEl.querySelectorAll(".motion-dot").forEach((b) => {
-        b.addEventListener("click", () => {
-          state.motion.step = Number(b.dataset.mstep);
-          renderSalahMotion();
-        });
-      });
+    if (shadow) {
+      shadow.setAttribute("cx", String(pose.shadowX));
+      shadow.setAttribute("rx", String(pose.shadowRx));
     }
 
     // Info Panel
     const infoEl = document.getElementById("motionInfo");
     if (infoEl) {
+      const activePrayer = eData && eData.prayers.find((p) => p.id === state.motion.prayerId);
+      const pLoc = activePrayer ? activePrayer[state.lang] || activePrayer.en : null;
       infoEl.innerHTML = `
-        <span class="motion-info-badge">${escapeHtml(pUi.stepLabel || "Step")} ${idx + 1} / ${steps.length}</span>
+        <span class="motion-info-badge">${pLoc ? escapeHtml(pLoc.name) + " · " : ""}${escapeHtml(pUi.stepLabel || "Step")} ${idx + 1} / ${seq.length}</span>
         <h4>${escapeHtml(step.title)}</h4>
         <p>${escapeHtml(step.body)}</p>
         <div class="recitation-box">
@@ -526,12 +667,83 @@
 
   function startMotionTimer() {
     stopMotionTimer();
-    const intervalMs = state.motion.slow ? 4500 : 2600;
+    const intervalMs = state.motion.slow ? 4200 : 2300;
     state.motion.timer = setInterval(() => {
-      const total = currentData().salahSteps.length;
+      const total = buildPrayerSequence(state.motion.prayerId).length;
       state.motion.step = (state.motion.step + 1) % total;
       renderSalahMotion();
     }, intervalMs);
+  }
+
+  /* ------------------------------------------------------------------------
+     Section 5C: Sacred Cities (Ka'bah, Madinah, Al-Aqsa) & Essentials
+     ------------------------------------------------------------------------ */
+  function renderSacredAndEssentials() {
+    const eData = window.AL_HIDAYAH_ESSENTIALS;
+    if (!eData) return;
+    const eUi = getEssentialsUi();
+
+    const setTxt = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val) el.textContent = val;
+    };
+
+    setTxt("navSacredLink", eUi.navSacred);
+    setTxt("sacredEyebrow", eUi.sacredEyebrow);
+    setTxt("sacredTitle", eUi.sacredTitle);
+    setTxt("sacredDesc", eUi.sacredDesc);
+    setTxt("placesHeading", eUi.placesHeading);
+    setTxt("essentialsHeading", eUi.essentialsHeading);
+    setTxt("phrasesHeading", eUi.phrasesHeading);
+
+    const placesEl = document.getElementById("sacredPlacesGrid");
+    if (placesEl) {
+      placesEl.innerHTML = eData.places
+        .map((pl) => {
+          const loc = pl[state.lang] || pl.en;
+          return `
+            <article class="sacred-card">
+              <span class="sacred-badge">${escapeHtml(loc.badge)}</span>
+              <p class="sacred-arabic" lang="ar">${escapeHtml(pl.arabic)}</p>
+              <h4>${escapeHtml(loc.name)}</h4>
+              <p>${escapeHtml(loc.desc)}</p>
+              <div class="sacred-fact">✦ ${escapeHtml(loc.fact)}</div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    const essEl = document.getElementById("essentialsGrid");
+    if (essEl) {
+      essEl.innerHTML = eData.essentials
+        .map((es) => {
+          const loc = es[state.lang] || es.en;
+          return `
+            <article class="essential-card">
+              <span class="essential-icon" aria-hidden="true">${es.icon}</span>
+              <h4>${escapeHtml(loc.title)}</h4>
+              <p>${escapeHtml(loc.body)}</p>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    const phrasesEl = document.getElementById("phrasesGrid");
+    if (phrasesEl) {
+      phrasesEl.innerHTML = eData.phrases
+        .map(
+          (ph) => `
+        <article class="phrase-card">
+          <p class="phrase-ar" lang="ar">${escapeHtml(ph.ar)}</p>
+          <p class="phrase-translit">${escapeHtml(ph.translit)}</p>
+          <p class="phrase-meaning">${escapeHtml(ph[state.lang] || ph.en)}</p>
+        </article>
+      `
+        )
+        .join("");
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -833,6 +1045,7 @@
     renderPillars();
     renderPractical();
     renderProphets();
+    renderSacredAndEssentials();
     renderQuranAndDuas();
     renderFaqs();
     renderQuiz();
@@ -881,14 +1094,14 @@
     }
     if (prevBtn) {
       prevBtn.addEventListener("click", () => {
-        const total = currentData().salahSteps.length;
+        const total = buildPrayerSequence(state.motion.prayerId).length;
         state.motion.step = (state.motion.step - 1 + total) % total;
         renderSalahMotion();
       });
     }
     if (nextBtn) {
       nextBtn.addEventListener("click", () => {
-        const total = currentData().salahSteps.length;
+        const total = buildPrayerSequence(state.motion.prayerId).length;
         state.motion.step = (state.motion.step + 1) % total;
         renderSalahMotion();
       });
