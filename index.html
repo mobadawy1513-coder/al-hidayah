@@ -36,6 +36,7 @@
         <a href="#beliefs" data-i18n="navBeliefs">Beliefs</a>
         <a href="#pillars" data-i18n="navPillars">5 Pillars</a>
         <a href="#practical" data-i18n="navPractical">How to Practice</a>
+        <a href="#prophets" id="navProphetsLink">Prophets</a>
         <a href="#quran-duas" data-i18n="navQuran">Quran &amp; Duas</a>
         <a href="#faq" data-i18n="navFaq">FAQ</a>
         <a href="#quiz" data-i18n="navQuiz">Quiz</a>
@@ -231,6 +232,60 @@
         <!-- Salah Panel -->
         <div class="practical-panel" id="panel-salah">
           <div class="salah-banner" id="salahBanner"></div>
+
+          <!-- Interactive Animated Salah Motion Player -->
+          <div class="motion-player" id="salahMotionPlayer">
+            <div class="motion-header">
+              <div>
+                <h3 id="motionTitle">Interactive Animated Prayer Guide (Motion)</h3>
+                <p id="motionSub">Watch the smooth posture transitions step by step and follow along at your own pace.</p>
+              </div>
+              <div class="motion-controls">
+                <button type="button" class="btn btn-sm btn-primary" id="motionPlayBtn">▶ Play Motion</button>
+                <button type="button" class="btn btn-sm btn-outline" id="motionSpeedBtn">Slow Pace</button>
+              </div>
+            </div>
+
+            <div class="motion-stage-grid">
+              <div class="motion-canvas-wrap">
+                <svg class="salah-svg" id="salahSvg" viewBox="0 0 320 230" role="img" aria-label="Animated Prayer Posture">
+                  <!-- Soft Arch Glow -->
+                  <path d="M55 205 V95 Q160 10 265 95 V205 Z" class="svg-arch-bg" />
+                  <!-- Prayer Mat (Sajjadah) -->
+                  <rect x="42" y="196" width="236" height="10" rx="5" class="svg-mat" />
+                  <line x1="65" y1="201" x2="255" y2="201" class="svg-mat-trim" />
+
+                  <!-- Articulated Silhouette Figure -->
+                  <g id="figRoot" class="fig-part">
+                    <!-- Legs / Lower Body -->
+                    <path id="figLegs" class="fig-stroke" d="M160 130 L160 192" />
+                    <!-- Torso -->
+                    <g id="figTorsoGroup" class="fig-part">
+                      <path id="figTorso" class="fig-stroke" d="M160 130 L160 76" />
+                      <!-- Head -->
+                      <circle id="figHead" class="fig-fill" cx="160" cy="56" r="14" />
+                      <!-- Arms -->
+                      <path id="figArms" class="fig-stroke-arm" d="M160 88 L142 74 L142 54" />
+                    </g>
+                  </g>
+
+                  <!-- Subtle Motion Indicator Ring -->
+                  <circle cx="160" cy="196" r="0" class="svg-pulse" id="svgPulse" />
+                </svg>
+
+                <div class="motion-step-nav">
+                  <button type="button" class="btn btn-sm btn-outline" id="motionPrevBtn">← Prev</button>
+                  <div class="motion-dots" id="motionDots"></div>
+                  <button type="button" class="btn btn-sm btn-outline" id="motionNextBtn">Next →</button>
+                </div>
+              </div>
+
+              <div class="motion-info" id="motionInfo">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+
           <div class="salah-timeline" id="salahSteps"></div>
         </div>
 
@@ -258,8 +313,29 @@
       </div>
     </section>
 
+    <!-- Section 5B: Stories of All 25 Prophets -->
+    <section class="section section-tinted" id="prophets">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow" id="prophetsEyebrow">ONE TIMELESS MESSAGE</span>
+          <h2 class="section-title" id="prophetsTitle">Stories of All 25 Prophets in the Quran</h2>
+          <p class="section-desc" id="prophetsDesc">
+            From Adam to Muhammad ﷺ, Allah sent prophets to every nation with the exact same core truth.
+          </p>
+        </div>
+
+        <div class="prophets-filters" id="prophetsFilters" role="tablist">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="prophets-grid" id="prophetsGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
     <!-- Section 6: Quran, Prophet Muhammad & Essential Duas -->
-    <section class="section section-tinted" id="quran-duas">
+    <section class="section" id="quran-duas">
       <div class="container">
         <div class="section-header">
           <span class="section-eyebrow" data-i18n="quranEyebrow">GUIDANCE &amp; SUPPLICATION</span>
@@ -339,6 +415,7 @@
   <script src="en.js"></script>
   <script src="fr.js"></script>
   <script src="de.js"></script>
+  <script src="prophets.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -11,7 +11,14 @@
     lang: detectInitialLang(),
     activeComp: "christianity",
     activePillar: "shahada",
-    activePractical: "wudu",
+    activePractical: "salah",
+    activeProphetEra: "all",
+    motion: {
+      step: 0,
+      playing: false,
+      slow: false,
+      timer: null
+    },
     roadmapDone: loadRoadmap(),
     quiz: {
       index: 0,
@@ -21,6 +28,81 @@
       finished: false
     }
   };
+
+  const SALAH_POSES = [
+    {
+      // 1. Takbir
+      legs: "M182 132 L182 190",
+      torso: "M182 132 L182 78",
+      headX: 182,
+      headY: 56,
+      arms: "M182 88 L162 78 L160 56",
+      cls: "pose-takbir"
+    },
+    {
+      // 2. Qiyam / Al-Fatiha
+      legs: "M182 132 L182 190",
+      torso: "M182 132 L182 78",
+      headX: 182,
+      headY: 56,
+      arms: "M182 88 L174 106 L160 102",
+      cls: "pose-qiyam"
+    },
+    {
+      // 3. Ruku (Bowing)
+      legs: "M192 132 L192 190",
+      torso: "M192 132 L126 130",
+      headX: 106,
+      headY: 130,
+      arms: "M138 132 L166 154 L190 156",
+      cls: "pose-ruku"
+    },
+    {
+      // 4. I'tidal (Rising)
+      legs: "M182 132 L182 190",
+      torso: "M182 132 L182 78",
+      headX: 182,
+      headY: 56,
+      arms: "M182 88 L182 126 L182 142",
+      cls: "pose-itidal"
+    },
+    {
+      // 5. Sujood (Prostration)
+      legs: "M222 190 L182 188 L186 150",
+      torso: "M186 150 L134 172",
+      headX: 112,
+      headY: 182,
+      arms: "M144 168 L132 190 L114 190",
+      cls: "pose-sujood"
+    },
+    {
+      // 6. Jalsa (Sitting between prostrations)
+      legs: "M212 190 L158 190 L178 168",
+      torso: "M196 176 L194 122",
+      headX: 194,
+      headY: 100,
+      arms: "M194 134 L182 158 L162 164",
+      cls: "pose-jalsa"
+    },
+    {
+      // 7. Tashahhud (Final Sitting)
+      legs: "M212 190 L158 190 L178 168",
+      torso: "M196 176 L194 122",
+      headX: 194,
+      headY: 100,
+      arms: "M194 134 L178 158 L152 152",
+      cls: "pose-tashahhud"
+    },
+    {
+      // 8. Taslim (Turning head right & left)
+      legs: "M212 190 L158 190 L178 168",
+      torso: "M196 176 L194 122",
+      headX: 194,
+      headY: 100,
+      arms: "M194 134 L182 158 L164 164",
+      cls: "pose-taslim"
+    }
+  ];
 
   function detectInitialLang() {
     const saved = localStorage.getItem(STORAGE_LANG);
@@ -347,6 +429,187 @@
     }
 
     updateRoadmapProgress();
+    renderSalahMotion();
+  }
+
+  /* ------------------------------------------------------------------------
+     Animated Salah Motion Player
+     ------------------------------------------------------------------------ */
+  function getProphetsUi() {
+    const pData = window.AL_HIDAYAH_PROPHETS;
+    return (pData && pData.ui[state.lang]) || (pData && pData.ui.en) || {};
+  }
+
+  function renderSalahMotion() {
+    const data = currentData();
+    const pUi = getProphetsUi();
+    const steps = data.salahSteps;
+    if (!steps || !steps.length) return;
+
+    const idx = Math.max(0, Math.min(state.motion.step, steps.length - 1));
+    state.motion.step = idx;
+    const step = steps[idx];
+    const pose = SALAH_POSES[idx] || SALAH_POSES[0];
+
+    const titleEl = document.getElementById("motionTitle");
+    const subEl = document.getElementById("motionSub");
+    const playBtn = document.getElementById("motionPlayBtn");
+    const speedBtn = document.getElementById("motionSpeedBtn");
+    const prevBtn = document.getElementById("motionPrevBtn");
+    const nextBtn = document.getElementById("motionNextBtn");
+
+    if (titleEl && pUi.motionTitle) titleEl.textContent = pUi.motionTitle;
+    if (subEl && pUi.motionSub) subEl.textContent = pUi.motionSub;
+    if (playBtn) playBtn.textContent = state.motion.playing ? pUi.btnPause : pUi.btnPlay;
+    if (speedBtn) speedBtn.textContent = state.motion.slow ? pUi.speedSlow : pUi.speedNormal;
+    if (prevBtn && pUi.btnPrev) prevBtn.textContent = pUi.btnPrev;
+    if (nextBtn && pUi.btnNext) nextBtn.textContent = pUi.btnNext;
+
+    // Update SVG figure smoothly
+    const svg = document.getElementById("salahSvg");
+    const legs = document.getElementById("figLegs");
+    const torso = document.getElementById("figTorso");
+    const head = document.getElementById("figHead");
+    const arms = document.getElementById("figArms");
+
+    if (svg) svg.setAttribute("class", `salah-svg ${pose.cls}`);
+    if (legs) legs.setAttribute("d", pose.legs);
+    if (torso) torso.setAttribute("d", pose.torso);
+    if (head) {
+      head.setAttribute("cx", String(pose.headX));
+      head.setAttribute("cy", String(pose.headY));
+    }
+    if (arms) arms.setAttribute("d", pose.arms);
+
+    // Step Dots
+    const dotsEl = document.getElementById("motionDots");
+    if (dotsEl) {
+      dotsEl.innerHTML = steps
+        .map(
+          (s, i) => `
+        <button type="button" class="motion-dot ${i === idx ? "active" : ""}" data-mstep="${i}" aria-label="Step ${i + 1}">
+          ${i + 1}
+        </button>
+      `
+        )
+        .join("");
+      dotsEl.querySelectorAll(".motion-dot").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.motion.step = Number(b.dataset.mstep);
+          renderSalahMotion();
+        });
+      });
+    }
+
+    // Info Panel
+    const infoEl = document.getElementById("motionInfo");
+    if (infoEl) {
+      infoEl.innerHTML = `
+        <span class="motion-info-badge">${escapeHtml(pUi.stepLabel || "Step")} ${idx + 1} / ${steps.length}</span>
+        <h4>${escapeHtml(step.title)}</h4>
+        <p>${escapeHtml(step.body)}</p>
+        <div class="recitation-box">
+          <p class="recitation-ar" lang="ar">${escapeHtml(step.ar)}</p>
+          <p class="recitation-translit">${escapeHtml(step.translit)}</p>
+          <p class="recitation-meaning">${escapeHtml(step.meaning)}</p>
+        </div>
+      `;
+    }
+  }
+
+  function stopMotionTimer() {
+    if (state.motion.timer) {
+      clearInterval(state.motion.timer);
+      state.motion.timer = null;
+    }
+  }
+
+  function startMotionTimer() {
+    stopMotionTimer();
+    const intervalMs = state.motion.slow ? 4500 : 2600;
+    state.motion.timer = setInterval(() => {
+      const total = currentData().salahSteps.length;
+      state.motion.step = (state.motion.step + 1) % total;
+      renderSalahMotion();
+    }, intervalMs);
+  }
+
+  /* ------------------------------------------------------------------------
+     Section 5B: Stories of All 25 Prophets
+     ------------------------------------------------------------------------ */
+  function renderProphets() {
+    const pData = window.AL_HIDAYAH_PROPHETS;
+    if (!pData) return;
+    const pUi = getProphetsUi();
+
+    const navLink = document.getElementById("navProphetsLink");
+    const eyebrow = document.getElementById("prophetsEyebrow");
+    const title = document.getElementById("prophetsTitle");
+    const desc = document.getElementById("prophetsDesc");
+    if (navLink && pUi.navProphets) navLink.textContent = pUi.navProphets;
+    if (eyebrow && pUi.eyebrow) eyebrow.textContent = pUi.eyebrow;
+    if (title && pUi.title) title.textContent = pUi.title;
+    if (desc && pUi.desc) desc.textContent = pUi.desc;
+
+    const filters = [
+      { id: "all", label: pUi.filterAll },
+      { id: "early", label: pUi.filterEarly },
+      { id: "abraham", label: pUi.filterAbraham },
+      { id: "israel", label: pUi.filterIsrael },
+      { id: "final", label: pUi.filterFinal }
+    ];
+
+    const filtersEl = document.getElementById("prophetsFilters");
+    if (filtersEl) {
+      filtersEl.innerHTML = filters
+        .map(
+          (f) => `
+        <button type="button"
+          class="prophet-filter-btn ${f.id === state.activeProphetEra ? "active" : ""}"
+          data-era="${escapeHtml(f.id)}"
+          role="tab"
+          aria-selected="${f.id === state.activeProphetEra}">
+          ${escapeHtml(f.label)}
+        </button>
+      `
+        )
+        .join("");
+
+      filtersEl.querySelectorAll(".prophet-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeProphetEra = btn.dataset.era;
+          renderProphets();
+        });
+      });
+    }
+
+    const grid = document.getElementById("prophetsGrid");
+    if (grid) {
+      const items =
+        state.activeProphetEra === "all"
+          ? pData.list
+          : pData.list.filter((p) => p.era === state.activeProphetEra);
+
+      grid.innerHTML = items
+        .map((p) => {
+          const localized = p[state.lang] || p.en;
+          return `
+          <article class="prophet-story-card">
+            <div class="prophet-card-top">
+              <span class="prophet-num-badge">#${p.num} · ${escapeHtml(p.ref)}</span>
+              <span class="prophet-arabic-name" lang="ar">${escapeHtml(p.arabic)}</span>
+            </div>
+            <h3>${escapeHtml(localized.name)}</h3>
+            <p class="prophet-subtitle">${escapeHtml(localized.title)}</p>
+            <p class="prophet-story-body">${escapeHtml(localized.story)}</p>
+            <div class="prophet-lesson">
+              <strong>${escapeHtml(pUi.lessonLabel)}</strong> ${escapeHtml(localized.lesson)}
+            </div>
+          </article>
+        `;
+        })
+        .join("");
+    }
   }
 
   function updateRoadmapProgress() {
@@ -569,6 +832,7 @@
     renderBeliefs();
     renderPillars();
     renderPractical();
+    renderProphets();
     renderQuranAndDuas();
     renderFaqs();
     renderQuiz();
@@ -593,6 +857,42 @@
         switchPracticalMode(btn.dataset.mode);
       });
     });
+
+    // Salah Motion Player Controls
+    const playBtn = document.getElementById("motionPlayBtn");
+    const speedBtn = document.getElementById("motionSpeedBtn");
+    const prevBtn = document.getElementById("motionPrevBtn");
+    const nextBtn = document.getElementById("motionNextBtn");
+
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        state.motion.playing = !state.motion.playing;
+        if (state.motion.playing) startMotionTimer();
+        else stopMotionTimer();
+        renderSalahMotion();
+      });
+    }
+    if (speedBtn) {
+      speedBtn.addEventListener("click", () => {
+        state.motion.slow = !state.motion.slow;
+        if (state.motion.playing) startMotionTimer();
+        renderSalahMotion();
+      });
+    }
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        const total = currentData().salahSteps.length;
+        state.motion.step = (state.motion.step - 1 + total) % total;
+        renderSalahMotion();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        const total = currentData().salahSteps.length;
+        state.motion.step = (state.motion.step + 1) % total;
+        renderSalahMotion();
+      });
+    }
 
     // Hero Progress Link -> opens Roadmap tab & scrolls
     const progressLink = document.querySelector(".progress-link");
@@ -630,6 +930,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     initTheme();
     initEvents();
+    switchPracticalMode(state.activePractical);
     renderAll();
   });
 })();

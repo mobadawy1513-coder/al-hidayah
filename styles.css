@@ -1132,6 +1132,315 @@ body {
 }
 
 /* ==========================================================================
+   Animated Salah Motion Player
+   ========================================================================== */
+.motion-player {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.motion-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.motion-header h3 {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  margin: 0 0 4px;
+}
+
+.motion-header p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.motion-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.motion-stage-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.motion-canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.salah-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  background: var(--bg-tinted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: visible;
+}
+
+.svg-arch-bg {
+  fill: var(--primary-soft);
+}
+
+.svg-mat {
+  fill: var(--primary);
+}
+
+.svg-mat-trim {
+  stroke: var(--accent-light);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.fig-part {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-stroke {
+  stroke: var(--primary-dark);
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: d 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .fig-stroke,
+[data-theme="dark"] .fig-stroke-arm {
+  stroke: var(--accent-light);
+}
+
+.fig-stroke-arm {
+  stroke: var(--primary);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: d 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fig-fill {
+  fill: var(--primary-dark);
+  transition: cx 0.65s cubic-bezier(0.22, 1, 0.36, 1), cy 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s ease;
+}
+
+[data-theme="dark"] .fig-fill {
+  fill: var(--accent-light);
+}
+
+.salah-svg.pose-taslim #figHead {
+  animation: taslimTurn 2.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes taslimTurn {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(6px); }
+  75% { transform: translateX(-6px); }
+}
+
+.motion-step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.motion-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.motion-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease;
+}
+
+.motion-dot.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+[data-theme="dark"] .motion-dot.active {
+  color: #071611;
+}
+
+.motion-info-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.motion-info h4 {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  margin: 0 0 10px;
+}
+
+.motion-info > p {
+  font-size: 0.96rem;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+}
+
+/* ==========================================================================
+   Section 5B: Stories of All 25 Prophets
+   ========================================================================== */
+.prophets-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.prophet-filter-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.prophet-filter-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.prophet-filter-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .prophet-filter-btn.active {
+  color: #071611;
+}
+
+.prophets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.prophet-story-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prophet-story-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.prophet-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.prophet-num-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.prophet-arabic-name {
+  font-family: var(--font-arabic);
+  font-size: 1.45rem;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.prophet-story-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  margin: 0 0 2px;
+}
+
+.prophet-subtitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin: 0 0 12px;
+}
+
+.prophet-story-body {
+  font-size: 0.91rem;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+  flex-grow: 1;
+}
+
+.prophet-lesson {
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.prophet-lesson strong {
+  color: var(--primary);
+}
+
+/* ==========================================================================
    Section 6: Quran, Prophet & Duas
    ========================================================================== */
 .dual-feature-grid {
@@ -1427,8 +1736,13 @@ body {
   }
 
   .reasons-grid,
-  .beliefs-grid {
+  .beliefs-grid,
+  .prophets-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .motion-stage-grid {
+    grid-template-columns: 1fr;
   }
 
   .pillars-layout {
@@ -1449,7 +1763,7 @@ body {
   }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .nav-links {
     position: fixed;
     top: 74px;
@@ -1518,8 +1832,13 @@ body {
   .reasons-grid,
   .beliefs-grid,
   .steps-grid,
-  .prophet-traits {
+  .prophet-traits,
+  .prophets-grid {
     grid-template-columns: 1fr;
+  }
+
+  .motion-player {
+    padding: 20px 16px;
   }
 
   .hero {
